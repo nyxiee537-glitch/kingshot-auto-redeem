@@ -36,6 +36,7 @@
     "OFFICIALSTORE08011",
     "OFFICIALSTORE0904",
     "OFFICIALSTORE1023",
+    "SAUL1130",
     "SAYHIHI",
     "THANKS4WORK",
     "TREAT4U",
@@ -73,7 +74,5 @@
     "WELLDONE"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {
-    "SAUL1130": "2026-11-30T06:20:19.295362+00:00"
-  }
+  "processing_codes": {}
 }
