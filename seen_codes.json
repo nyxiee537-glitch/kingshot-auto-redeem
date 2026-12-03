@@ -16,6 +16,7 @@
     "GOBBLE",
     "Hangul2026",
     "HAPPYCATDAY",
+    "HUGITOUT",
     "IG200KS",
     "JP26SUMMER",
     "JPHolidaySEP",
@@ -75,7 +76,5 @@
     "WELLDONE"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {
-    "HUGITOUT": "2026-12-03T12:15:29.341029+00:00"
-  }
+  "processing_codes": {}
 }
