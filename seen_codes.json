@@ -56,6 +56,7 @@
     "FORTHEKINGDOM",
     "GOBBLE",
     "Hangul2026",
+    "HUGITOUT",
     "IG200KS",
     "JPHolidaySEP",
     "KS1005",
@@ -74,5 +75,7 @@
     "WELLDONE"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {}
+  "processing_codes": {
+    "HUGITOUT": "2026-12-03T12:15:29.341029+00:00"
+  }
 }
