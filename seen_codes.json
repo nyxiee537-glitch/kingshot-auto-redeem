@@ -68,6 +68,7 @@
     "KS1104",
     "KS27TGS",
     "MIDAUTUMN26",
+    "OFFICIAL12STORE10",
     "OFFICIALSTORE1023",
     "SAUL1130",
     "SAYHIHI",
@@ -77,5 +78,7 @@
     "WELLDONE"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {}
+  "processing_codes": {
+    "OFFICIAL12STORE10": "2026-12-10T12:10:21.776967+00:00"
+  }
 }
