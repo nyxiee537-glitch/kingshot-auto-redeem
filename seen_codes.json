@@ -35,6 +35,7 @@
     "KS27TGS",
     "lwaL5ZKx5",
     "MIDAUTUMN26",
+    "OFFICIAL12STORE10",
     "OFFICIALSTORE08011",
     "OFFICIALSTORE0904",
     "OFFICIALSTORE1023",
@@ -78,7 +79,5 @@
     "WELLDONE"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {
-    "OFFICIAL12STORE10": "2026-12-10T12:10:21.776967+00:00"
-  }
+  "processing_codes": {}
 }
