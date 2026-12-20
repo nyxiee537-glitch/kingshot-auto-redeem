@@ -88,5 +88,6 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {}
+  "processing_codes": {},
+  "validation_retry_codes": {}
 }
