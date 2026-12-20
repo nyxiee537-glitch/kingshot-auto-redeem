@@ -82,9 +82,12 @@
     "UPDATE1219",
     "VIP1017",
     "VIP1219",
+    "WEEWOO2GETHER",
     "WELLDONE",
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {}
+  "processing_codes": {
+    "WEEWOO2GETHER": "2026-12-20T14:59:21.461395+00:00"
+  }
 }
