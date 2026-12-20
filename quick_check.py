@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timezone
 
 from config import SEEN_CODES_FILE
 from sources import collect_sources
@@ -21,51 +22,75 @@ def write_output(should_run: bool, reason: str) -> None:
     print(f"reason={reason}")
 
 
-def load_seen_codes() -> tuple[bool, set[str]]:
+
+def load_seen_codes():
     if not SEEN_CODES_FILE.exists():
-        return False, set()
+        return False, set(), {}
 
     try:
-        data = json.loads(SEEN_CODES_FILE.read_text(encoding="utf-8"))
+        data = json.loads(
+            SEEN_CODES_FILE.read_text(encoding="utf-8")
+        )
     except (json.JSONDecodeError, OSError):
-        return False, set()
+        return False, set(), {}
 
     initialized = bool(data.get("initialized", False))
+
     seen_codes = {
         str(code).strip()
         for code in data.get("seen_codes", [])
         if str(code).strip()
     }
-    return initialized, seen_codes
+
+    validation_retry = dict(
+        data.get("validation_retry_codes", {})
+    )
+
+    return initialized, seen_codes, validation_retry
+
+
 
 
 def main() -> int:
-    """
-    API交換処理の前に、取得元だけを軽く確認する。
-
-    新コードなし: 重い処理をスキップ
-    新コードあり: APIで有効性を検証して通常処理へ進む
-    取得元エラー: fallback とエラー通知を維持するため通常処理へ進む
-    """
-    initialized, seen_codes = load_seen_codes()
+    initialized, seen_codes, validation_retry = load_seen_codes()
 
     if not initialized:
         write_output(True, "state_not_initialized")
         return 0
 
+    # 再検証予定時刻に達したコードを確認
+    current_time = datetime.now(timezone.utc)
+    due_codes = set()
+
+    for code, info in validation_retry.items():
+        next_retry = datetime.fromisoformat(
+            info["next_retry_at"]
+        )
+
+        if current_time >= next_retry:
+            due_codes.add(code)
+
+    if due_codes:
+        print(f"再検証対象コード: {sorted(due_codes)}")
+        write_output(True, "validation_retry_due")
+        return 0
+
     sources, errors = collect_sources()
 
-    # 片方でも取得元が失敗した場合は、通常処理側で再確認し、
-    # 必要ならDiscordへ取得元エラーを通知する。
     if errors or not sources:
         write_output(True, "source_error")
         return 0
 
     current_codes: set[str] = set()
+
     for codes in sources.values():
         current_codes.update(codes)
 
-    new_codes = sorted(current_codes - seen_codes, key=str.casefold)
+    # 処理済み・再検証待ちのコードを除外
+    new_codes = sorted(
+        current_codes - seen_codes - set(validation_retry),
+        key=str.casefold
+    )
 
     if new_codes:
         print(f"新しいギフトコード候補: {new_codes}")
@@ -75,6 +100,7 @@ def main() -> int:
         write_output(False, "no_new_code")
 
     return 0
+
 
 
 if __name__ == "__main__":
