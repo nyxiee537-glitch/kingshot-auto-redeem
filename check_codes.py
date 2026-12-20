@@ -150,39 +150,159 @@ def run_redeemer(code, validation_results=None):
     ok=bool(results) and all(x.get("status") in terminal for x in results) and not any(x.get("status") in retry for x in results)
     return ok,s
 
+
 def claim():
-    if PENDING_CODES_FILE.exists():PENDING_CODES_FILE.unlink()
-    sources,errors=collect_sources()
+    if PENDING_CODES_FILE.exists():
+        PENDING_CODES_FILE.unlink()
+
+    sources, errors = collect_sources()
+
     if errors:
-        try:send_source_error_notification(errors)
-        except Exception as e:print("[WARN]",e)
-    if not sources:return 1
-    codes=set()
-    for x in sources.values():codes.update(x)
-    initialized,seen,processing,announced,api_alerted,validation_retry=load_state()
+        try:
+            send_source_error_notification(errors)
+        except Exception as e:
+            print("[WARN]", e)
+
+    codes = set()
+    for x in sources.values():
+        codes.update(x)
+
+    initialized, seen, processing, announced, api_alerted, validation_retry = load_state()
+
     if not initialized:
-        save_state(codes,{},codes,set(),{});print("[BOOTSTRAP] 初期化のみ。");return 0
+        if not sources:
+            return 1
+        save_state(codes, {}, codes, set(), {})
+        print("[BOOTSTRAP] 初期化のみ。")
+        return 0
+
     clean_stale(processing)
-    new=sorted(codes-(seen|set(processing)),key=str.casefold)
-    if not new:save_state(seen,processing,announced,api_alerted,validation_retry);print("No new gift codes.");return 0
-    validators=validation_players()
-    if not validators:return 1
-    pending=[];claimed=now().isoformat()
+
+    # 再検証予定時刻に達したコードを取得
+    due_codes = set()
+
+    for code, info in validation_retry.items():
+        next_retry = datetime.fromisoformat(
+            info["next_retry_at"]
+        )
+
+        if now() >= next_retry:
+            due_codes.add(code)
+
+    # 新規コードと再検証対象コード
+    new = sorted(
+        (
+            (codes - set(validation_retry)) | due_codes
+        ) - (seen | set(processing)),
+        key=str.casefold
+    )
+
+    if not new:
+        save_state(
+            seen, processing, announced,
+            api_alerted, validation_retry
+        )
+        print("No new gift codes.")
+        return 0 if sources else 1
+
+    validators = validation_players()
+
+    if not validators:
+        return 1
+
+    pending = []
+    claimed = now().isoformat()
+
     for code in new:
-        src=[n for n,c in sources.items() if code in c]
-        verdict,reason,validation_results=validate(code,validators)
-        if verdict=="invalid":
-            seen.add(code);print(f"🗑️ INVALID {code}: {reason}");continue
-        if verdict=="retry":
-            print(f"⏳ VALIDATION RETRY {code}: {reason}");continue
-        processing[code]=claimed;pending.append({"code":code,"sources":src,"validation_results":validation_results})
-    fresh=[x for x in pending if x["code"] not in announced]
+        retry_info = validation_retry.get(code, {})
+
+        src = sorted(set(
+            [n for n, c in sources.items() if code in c]
+            + retry_info.get("sources", [])
+        ))
+
+        verdict, reason, validation_results = validate(
+            code, validators
+        )
+
+        # 通常・VIP両方が期限切れの場合
+        expired = all(
+            validation_results[label]["status"] == "code_expired"
+            for label in ("normal", "vip")
+        )
+
+        if verdict == "invalid" and expired:
+            attempts = retry_info.get("attempts", 0) + 1
+
+            if attempts < EXPIRED_VALIDATION_MAX_ATTEMPTS:
+                next_retry = now() + timedelta(
+                    minutes=EXPIRED_VALIDATION_RETRY_MINUTES
+                )
+
+                validation_retry[code] = {
+                    "attempts": attempts,
+                    "next_retry_at": next_retry.isoformat(),
+                    "sources": src
+                }
+
+                print(
+                    f"⏳ EXPIRED RETRY {code}: "
+                    f"{attempts}/{EXPIRED_VALIDATION_MAX_ATTEMPTS}"
+                )
+                continue
+
+        if verdict == "invalid":
+            validation_retry.pop(code, None)
+            seen.add(code)
+            print(f"🗑️ INVALID {code}: {reason}")
+            continue
+
+        if verdict == "retry":
+            if code in validation_retry:
+                validation_retry[code]["next_retry_at"] = (
+                    now() + timedelta(
+                        minutes=EXPIRED_VALIDATION_RETRY_MINUTES
+                    )
+                ).isoformat()
+
+            print(f"⏳ VALIDATION RETRY {code}: {reason}")
+            continue
+
+        # 有効なコードは再検証リストから削除
+        validation_retry.pop(code, None)
+
+        processing[code] = claimed
+
+        pending.append({
+            "code": code,
+            "sources": src,
+            "validation_results": validation_results
+        })
+
+    fresh = [
+        x for x in pending
+        if x["code"] not in announced
+    ]
+
     announced.update(x["code"] for x in fresh)
-    save_state(seen,processing,announced,api_alerted,validation_retry);save_pending(pending)
+
+    save_state(
+        seen, processing, announced,
+        api_alerted, validation_retry
+    )
+
+    save_pending(pending)
+
     for x in fresh:
-        try:send_detection_notification(x["code"],x["sources"])
-        except Exception as e:print("[WARN notification]",e)
+        try:
+            send_detection_notification(
+                x["code"], x["sources"]
+            )
+        except Exception as e:
+            print("[WARN notification]", e)
+
     return 0
+
 
 def redeem_pending():
     pending=load_pending()
