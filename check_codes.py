@@ -10,17 +10,57 @@ from test_notion import get_active_players,get_data_source_id
 
 PENDING_CODES_FILE=Path("pending_codes.json"); PROCESSING_STALE_MINUTES=30
 def now():return datetime.now(timezone.utc)
+
 def load_state():
-    if not SEEN_CODES_FILE.exists():return False,set(),{},set(),set()
-    try:d=json.loads(SEEN_CODES_FILE.read_text(encoding="utf-8"))
-    except Exception:return False,set(),{},set(),set()
-    return bool(d.get("initialized")),set(d.get("seen_codes",[])),dict(d.get("processing_codes",{})),set(d.get("announced_codes",[])),set(d.get("api_alerted_codes",[]))
-def save_state(seen,processing,announced,api_alerted=None):
-    api_alerted=set() if api_alerted is None else api_alerted
-    SEEN_CODES_FILE.write_text(json.dumps({"initialized":True,"seen_codes":sorted(seen,key=str.casefold),
-      "announced_codes":sorted(announced,key=str.casefold),"api_alerted_codes":sorted(api_alerted,key=str.casefold),
-      "processing_codes":{k:processing[k] for k in sorted(processing,key=str.casefold)}},
-      ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    if not SEEN_CODES_FILE.exists():
+        return False, set(), {}, set(), set(), {}
+
+    try:
+        d = json.loads(
+            SEEN_CODES_FILE.read_text(encoding="utf-8")
+        )
+    except Exception:
+        return False, set(), {}, set(), set(), {}
+
+    return (
+        bool(d.get("initialized")),
+        set(d.get("seen_codes", [])),
+        dict(d.get("processing_codes", {})),
+        set(d.get("announced_codes", [])),
+        set(d.get("api_alerted_codes", [])),
+        dict(d.get("validation_retry_codes", {}))
+    )
+
+
+def save_state(
+    seen,
+    processing,
+    announced,
+    api_alerted,
+    validation_retry
+):
+    SEEN_CODES_FILE.write_text(
+        json.dumps(
+            {
+                "initialized": True,
+                "seen_codes": sorted(seen, key=str.casefold),
+                "announced_codes": sorted(announced, key=str.casefold),
+                "api_alerted_codes": sorted(api_alerted, key=str.casefold),
+                "processing_codes": {
+                    k: processing[k]
+                    for k in sorted(processing, key=str.casefold)
+                },
+                "validation_retry_codes": {
+                    k: validation_retry[k]
+                    for k in sorted(validation_retry, key=str.casefold)
+                }
+            },
+            ensure_ascii=False,
+            indent=2
+        ) + "\n",
+        encoding="utf-8"
+    )
+
 def clean_stale(processing):
     cutoff=now()-timedelta(minutes=PROCESSING_STALE_MINUTES)
     for c,v in list(processing.items()):
@@ -147,7 +187,7 @@ def claim():
 def redeem_pending():
     pending=load_pending()
     if not pending:return 0
-    initialized,seen,processing,announced,api_alerted=load_state()
+    initialized,seen,processing,announced,api_alerted,validation_retry=load_state()
     for item in pending:
         code=str(item.get("code","")).strip()
         if code not in processing:continue
