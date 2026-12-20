@@ -82,8 +82,11 @@
     "UPDATE1219",
     "VIP1017",
     "VIP1219",
-    "WELLDONE"
+    "WELLDONE",
+    "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {}
+  "processing_codes": {
+    "WINTER1220": "2026-12-20T05:50:32.779915+00:00"
+  }
 }
