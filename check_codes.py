@@ -159,12 +159,12 @@ def claim():
     if not sources:return 1
     codes=set()
     for x in sources.values():codes.update(x)
-    initialized,seen,processing,announced,api_alerted=load_state()
+    initialized,seen,processing,announced,api_alerted,validation_retry=load_state()
     if not initialized:
-        save_state(codes,{},codes,set());print("[BOOTSTRAP] 初期化のみ。");return 0
+        save_state(codes,{},codes,set(),{});print("[BOOTSTRAP] 初期化のみ。");return 0
     clean_stale(processing)
     new=sorted(codes-(seen|set(processing)),key=str.casefold)
-    if not new:save_state(seen,processing,announced,api_alerted);print("No new gift codes.");return 0
+    if not new:save_state(seen,processing,announced,api_alerted,validation_retry);print("No new gift codes.");return 0
     validators=validation_players()
     if not validators:return 1
     pending=[];claimed=now().isoformat()
@@ -178,7 +178,7 @@ def claim():
         processing[code]=claimed;pending.append({"code":code,"sources":src,"validation_results":validation_results})
     fresh=[x for x in pending if x["code"] not in announced]
     announced.update(x["code"] for x in fresh)
-    save_state(seen,processing,announced,api_alerted);save_pending(pending)
+    save_state(seen,processing,announced,api_alerted,validation_retry);save_pending(pending)
     for x in fresh:
         try:send_detection_notification(x["code"],x["sources"])
         except Exception as e:print("[WARN notification]",e)
@@ -197,7 +197,7 @@ def redeem_pending():
                 try:
                     send_api_interruption_notification(code,API_CONSECUTIVE_FAILURE_LIMIT)
                     api_alerted.add(code)
-                    save_state(seen,processing,announced,api_alerted)
+                    save_state(seen,processing,announced,api_alerted,validation_retry)
                 except Exception as e:
                     print("[WARN api interruption notification]",e)
         else:
@@ -205,13 +205,13 @@ def redeem_pending():
             api_alerted.discard(code)
 
         if processed:
-            seen.add(code);processing.pop(code,None);save_state(seen,processing,announced)
+            seen.add(code);processing.pop(code,None);save_state(seen,processing,announced,api_alerted,validation_retry)
             if summary.get("fatal_code_status"):
                 print(f"🛑 {code}: {summary['fatal_code_status']}");continue
             try:send_redeem_notification(code,item.get("sources",[]),summary,SUMMARY_TEXT_FILE)
             except Exception as e:print("[WARN completion]",e)
         else:
-            processing.pop(code,None);save_state(seen,processing,announced)
+            processing.pop(code,None);save_state(seen,processing,announced,api_alerted,validation_retry)
             print(f"⏳ {code}: 次回再試行")
     return 0
 
