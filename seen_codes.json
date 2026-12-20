@@ -51,7 +51,8 @@
     "VIP1219",
     "VIP777",
     "WEEWOO2GETHER",
-    "WELLDONE"
+    "WELLDONE",
+    "WINTER1220"
   ],
   "announced_codes": [
     "11OFFICIALSTORE08",
@@ -86,7 +87,5 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {
-    "WINTER1220": "2026-12-20T05:50:32.779915+00:00"
-  }
+  "processing_codes": {}
 }
