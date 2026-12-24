@@ -9,7 +9,7 @@ def _post(payload,attachment=None,error=False):
     if not DISCORD_NOTIFICATIONS_ENABLED:
         print("🔇 Discord notification skipped (DISCORD_NOTIFICATIONS_ENABLED=False)")
         return
-    url=ERROR_WEBHOOK_URL if error and ERROR_WEBHOOK_URL else DISCORD_WEBHOOK_URL
+    url=ERROR_WEBHOOK_URL
     if not url:return
     if attachment and Path(attachment).exists():
         with Path(attachment).open("rb") as f:
