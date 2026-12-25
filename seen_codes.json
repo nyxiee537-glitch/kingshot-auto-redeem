@@ -76,6 +76,7 @@
     "MIDAUTUMN26",
     "OFFICIAL12STORE10",
     "OFFICIALSTORE1023",
+    "SANTAHEARD",
     "SAUL1130",
     "SAYHIHI",
     "THANKS4WORK",
@@ -88,6 +89,8 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {},
+  "processing_codes": {
+    "SANTAHEARD": "2026-12-25T12:35:23.297127+00:00"
+  },
   "validation_retry_codes": {}
 }
