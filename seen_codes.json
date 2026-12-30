@@ -74,6 +74,7 @@
     "KS1025",
     "KS1102",
     "KS1104",
+    "KS2027",
     "KS27TGS",
     "MIDAUTUMN26",
     "OFFICIAL12STORE10",
@@ -92,6 +93,8 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {},
+  "processing_codes": {
+    "KS2027": "2026-12-30T06:35:25.269907+00:00"
+  },
   "validation_retry_codes": {}
 }
