@@ -63,6 +63,7 @@
     "7VAEaNrV7",
     "AKeYD8gK8",
     "CHALLENGE26",
+    "EVENT104",
     "EXPLORETHEWORLD",
     "FORTHEKINGDOM",
     "GOBBLE",
@@ -94,6 +95,8 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {},
+  "processing_codes": {
+    "EVENT104": "2026-12-31T11:25:22.257007+00:00"
+  },
   "validation_retry_codes": {}
 }
