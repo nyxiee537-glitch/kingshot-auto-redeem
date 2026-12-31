@@ -11,6 +11,7 @@
     "Bw8Qk3E4j",
     "CHALLENGE26",
     "CHILLWEEKEND",
+    "EVENT104",
     "EXPLORETHEWORLD",
     "FB2500KT",
     "FORTHEKINGDOM",
@@ -95,8 +96,6 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {
-    "EVENT104": "2026-12-31T11:25:22.257007+00:00"
-  },
+  "processing_codes": {},
   "validation_retry_codes": {}
 }
