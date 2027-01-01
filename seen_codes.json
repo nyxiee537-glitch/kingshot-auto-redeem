@@ -79,6 +79,7 @@
     "KS1104",
     "KS2027",
     "KS27TGS",
+    "LUCKY27",
     "MIDAUTUMN26",
     "OFFICIAL12STORE10",
     "OFFICIALSTORE1023",
@@ -96,6 +97,8 @@
     "WINTER1220"
   ],
   "api_alerted_codes": [],
-  "processing_codes": {},
+  "processing_codes": {
+    "LUCKY27": "2027-01-01T00:05:38.910755+00:00"
+  },
   "validation_retry_codes": {}
 }
